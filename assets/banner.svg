@@ -1,0 +1,114 @@
+<svg width="1200" height="320" viewBox="0 0 1200 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PyroPredict banner">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#171008"/>
+      <stop offset="1" stop-color="#26150a"/>
+    </linearGradient>
+    <clipPath id="map">
+      <rect x="470" y="50" width="670" height="220" rx="10"/>
+    </clipPath>
+  </defs>
+
+  <rect width="1200" height="320" rx="16" fill="url(#bg)"/>
+  <rect x="1.5" y="1.5" width="1197" height="317" rx="15" fill="none" stroke="#fb923c" stroke-opacity="0.25" stroke-width="3"/>
+
+  <!-- wordmark -->
+  <text x="60" y="98" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+        font-size="54" font-weight="800" letter-spacing="0.5">
+    <tspan fill="#fb923c">Pyro</tspan><tspan fill="#f5ead9">Predict</tspan>
+  </text>
+  <text x="63" y="128" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+        font-size="13" fill="#a3805f" letter-spacing="1.8">SPREAD &#183; EVACUATION &#183; CREW PLACEMENT</text>
+  <text x="63" y="170" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+        font-size="21" fill="#ecd3b4">Forecast the fire.</text>
+  <text x="63" y="198" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+        font-size="21" fill="#ecd3b4">Route people around it.</text>
+  <text x="63" y="232" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+        font-size="15" fill="#bf8e62">Naive routing traps 27.2% of residents.</text>
+  <text x="63" y="254" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+        font-size="15" fill="#bf8e62">The forecast-aware router traps none.</text>
+
+  <!-- footer -->
+  <text x="60" y="297" font-family="Segoe UI, Helvetica, Arial, sans-serif"
+        font-size="12" fill="#8a6b4d" letter-spacing="1">ROTHERMEL CA + RIDGE HYBRID &#183; DIJKSTRA ROUTER &#183; SUBMODULAR CREWS</text>
+
+  <!-- ===== incident map ===== -->
+  <rect x="470" y="50" width="670" height="220" rx="10" fill="#1b2616" stroke="#d6cdb8" stroke-opacity="0.4" stroke-width="1.5"/>
+  <g clip-path="url(#map)">
+    <!-- vegetation texture -->
+    <g fill="#2c3b20">
+      <rect x="500" y="70" width="9" height="9" rx="2"/><rect x="560" y="110" width="9" height="9" rx="2"/>
+      <rect x="530" y="150" width="9" height="9" rx="2"/><rect x="610" y="75" width="9" height="9" rx="2"/>
+      <rect x="650" y="130" width="9" height="9" rx="2"/><rect x="585" y="215" width="9" height="9" rx="2"/>
+      <rect x="945" y="70" width="9" height="9" rx="2"/><rect x="1010" y="120" width="9" height="9" rx="2"/>
+      <rect x="1075" y="90" width="9" height="9" rx="2"/><rect x="950" y="210" width="9" height="9" rx="2"/>
+      <rect x="520" y="200" width="9" height="9" rx="2"/><rect x="970" y="155" width="9" height="9" rx="2"/>
+    </g>
+    <!-- river -->
+    <path d="M 466 246 C 540 238, 600 252, 660 260 C 700 265, 730 268, 760 272"
+          fill="none" stroke="#3b82a0" stroke-width="10" opacity="0.7"/>
+
+    <!-- roads -->
+    <path d="M 466 192 C 600 188, 760 184, 1144 174" fill="none" stroke="#8d8576" stroke-width="5"/>
+    <path d="M 660 189 C 680 215, 695 235, 706 252" fill="none" stroke="#8d8576" stroke-width="4"/>
+    <path d="M 706 252 C 820 246, 950 238, 1060 228" fill="none" stroke="#8d8576" stroke-width="4"/>
+
+    <!-- town -->
+    <g fill="#e8e0cf">
+      <rect x="1045" y="212" width="10" height="10" rx="1.5"/><rect x="1060" y="206" width="10" height="10" rx="1.5"/>
+      <rect x="1075" y="214" width="10" height="10" rx="1.5"/><rect x="1052" y="228" width="10" height="10" rx="1.5"/>
+      <rect x="1068" y="230" width="10" height="10" rx="1.5"/><rect x="1084" y="226" width="10" height="10" rx="1.5"/>
+    </g>
+
+    <!-- forecast perimeters -->
+    <path d="M 668 90 C 690 45, 790 38, 838 70 C 875 95, 872 145, 840 170 C 815 190, 745 195, 705 175 C 672 158, 655 120, 668 90 Z"
+          fill="none" stroke="#fde68a" stroke-width="2" stroke-dasharray="7 6" opacity="0.85"/>
+    <path d="M 700 95 C 715 65, 775 58, 805 80 C 830 98, 828 135, 805 152 C 780 170, 730 168, 710 148 C 692 130, 690 112, 700 95 Z"
+          fill="none" stroke="#fdba74" stroke-width="2" stroke-dasharray="7 6" opacity="0.9"/>
+
+    <!-- fire -->
+    <path d="M 725 105 C 735 85, 770 82, 788 100 C 800 112, 795 132, 778 140 C 760 148, 735 145, 727 130 C 720 118, 718 112, 725 105 Z"
+          fill="#f97316"/>
+    <path d="M 745 110 C 752 98, 772 100, 776 112 C 780 122, 768 132, 756 130 C 744 128, 740 120, 745 110 Z"
+          fill="#6b1d0e"/>
+
+    <!-- naive route: straight along the main road into the forecast zone -->
+    <path d="M 480 191 C 580 189, 680 186, 770 184" fill="none" stroke="#f87171" stroke-width="3.5" stroke-dasharray="9 6"/>
+    <g stroke="#f87171" stroke-width="4" stroke-linecap="round">
+      <line x1="772" y1="176" x2="788" y2="192"/>
+      <line x1="788" y1="176" x2="772" y2="192"/>
+    </g>
+
+    <!-- forecast-aware route: divert south before the perimeter -->
+    <path d="M 480 196 C 560 193, 620 191, 656 191 C 678 215, 692 234, 707 250 C 820 244, 950 236, 1040 229"
+          fill="none" stroke="#4ade80" stroke-width="3.5"/>
+    <path d="M 1040 229 l -11 -4 l 1 10 Z" fill="#4ade80"/>
+
+    <!-- crew markers -->
+    <g>
+      <path d="M 822 158 l 8 8 l -8 8 l -8 -8 Z" fill="#fbbf24"/>
+      <path d="M 716 88 l 8 8 l -8 8 l -8 -8 Z" fill="#fbbf24"/>
+    </g>
+  </g>
+
+  <!-- map annotations (above clip) -->
+  <text x="858" y="66" font-family="Courier New, monospace" font-size="12" fill="#fde68a">+2 h</text>
+  <text x="824" y="92" font-family="Courier New, monospace" font-size="12" fill="#fdba74">+1 h</text>
+  <text x="795" y="207" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#f87171">naive: trapped</text>
+  <text x="1066" y="254" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#4ade80">0% trapped</text>
+  <text x="734" y="80" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#fbbf24">crews</text>
+
+  <!-- wind arrow -->
+  <line x1="505" y1="86" x2="585" y2="98" stroke="#fcd9a8" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 585 98 l -14 -7 l 2 12 Z" fill="#fcd9a8"/>
+  <text x="505" y="74" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#fcd9a8">Santa Ana 40 mph</text>
+
+  <!-- compass -->
+  <line x1="1112" y1="92" x2="1112" y2="68" stroke="#d6cdb8" stroke-width="2.5"/>
+  <path d="M 1112 62 l -6 11 h 12 Z" fill="#d6cdb8"/>
+  <text x="1112" y="106" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#d6cdb8">N</text>
+
+  <!-- scale bar -->
+  <line x1="490" y1="256" x2="550" y2="256" stroke="#d6cdb8" stroke-width="2.5"/>
+  <text x="556" y="260" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#d6cdb8">2 km</text>
+</svg>

@@ -1,0 +1,300 @@
+{
+  "per_run": [
+    {
+      "scenario": "Mediterranean_light_spotting",
+      "seed": 0,
+      "n_hours": 8,
+      "ignition_cells": [
+        [
+          35,
+          35
+        ]
+      ],
+      "ca_metrics": {
+        "precision": 1.0,
+        "recall": 0.9642689233662435,
+        "iou": 0.9642689233662435,
+        "pred_burnt_cells": 2051,
+        "true_burnt_cells": 2127,
+        "area_ratio": 0.9642689233662435
+      },
+      "hybrid_metrics": {
+        "precision": 1.0,
+        "recall": 0.9661495063469676,
+        "iou": 0.9661495063469676,
+        "pred_burnt_cells": 2055,
+        "true_burnt_cells": 2127,
+        "area_ratio": 0.9661495063469676
+      },
+      "ignition_multiplier": 1.0060267851073676
+    },
+    {
+      "scenario": "Mediterranean_light_spotting",
+      "seed": 1,
+      "n_hours": 8,
+      "ignition_cells": [
+        [
+          35,
+          35
+        ]
+      ],
+      "ca_metrics": {
+        "precision": 0.9936336924583742,
+        "recall": 0.9684964200477327,
+        "iou": 0.9625237191650854,
+        "pred_burnt_cells": 2042,
+        "true_burnt_cells": 2095,
+        "area_ratio": 0.9747016706443914
+      },
+      "hybrid_metrics": {
+        "precision": 0.9931506849315068,
+        "recall": 0.9689737470167065,
+        "iou": 0.9625414888572783,
+        "pred_burnt_cells": 2044,
+        "true_burnt_cells": 2095,
+        "area_ratio": 0.9756563245823389
+      },
+      "ignition_multiplier": 1.0072334380369756
+    },
+    {
+      "scenario": "Mediterranean_light_spotting",
+      "seed": 2,
+      "n_hours": 8,
+      "ignition_cells": [
+        [
+          35,
+          35
+        ]
+      ],
+      "ca_metrics": {
+        "precision": 0.9989934574735783,
+        "recall": 0.9649975692756442,
+        "iou": 0.9640602234094221,
+        "pred_burnt_cells": 1987,
+        "true_burnt_cells": 2057,
+        "area_ratio": 0.9659698590179874
+      },
+      "hybrid_metrics": {
+        "precision": 0.9979959919839679,
+        "recall": 0.9684005833738454,
+        "iou": 0.9665211062590975,
+        "pred_burnt_cells": 1996,
+        "true_burnt_cells": 2057,
+        "area_ratio": 0.9703451628585319
+      },
+      "ignition_multiplier": 1.0065754664376838
+    },
+    {
+      "scenario": "Mediterranean_moderate_spotting",
+      "seed": 0,
+      "n_hours": 8,
+      "ignition_cells": [
+        [
+          35,
+          35
+        ]
+      ],
+      "ca_metrics": {
+        "precision": 1.0,
+        "recall": 0.9103417665335108,
+        "iou": 0.9103417665335108,
+        "pred_burnt_cells": 2051,
+        "true_burnt_cells": 2253,
+        "area_ratio": 0.9103417665335108
+      },
+      "hybrid_metrics": {
+        "precision": 1.0,
+        "recall": 0.9125610297381269,
+        "iou": 0.9125610297381269,
+        "pred_burnt_cells": 2056,
+        "true_burnt_cells": 2253,
+        "area_ratio": 0.9125610297381269
+      },
+      "ignition_multiplier": 1.0111498311660392
+    },
+    {
+      "scenario": "Mediterranean_moderate_spotting",
+      "seed": 1,
+      "n_hours": 8,
+      "ignition_cells": [
+        [
+          35,
+          35
+        ]
+      ],
+      "ca_metrics": {
+        "precision": 0.9951028403525954,
+        "recall": 0.9211242067089755,
+        "iou": 0.9169675090252708,
+        "pred_burnt_cells": 2042,
+        "true_burnt_cells": 2206,
+        "area_ratio": 0.9256572982774252
+      },
+      "hybrid_metrics": {
+        "precision": 0.9941291585127201,
+        "recall": 0.9211242067089755,
+        "iou": 0.9161406672678089,
+        "pred_burnt_cells": 2044,
+        "true_burnt_cells": 2206,
+        "area_ratio": 0.9265639165911151
+      },
+      "ignition_multiplier": 1.0129645769527738
+    },
+    {
+      "scenario": "Mediterranean_moderate_spotting",
+      "seed": 2,
+      "n_hours": 8,
+      "ignition_cells": [
+        [
+          35,
+          35
+        ]
+      ],
+      "ca_metrics": {
+        "precision": 0.9989934574735783,
+        "recall": 0.9014532243415078,
+        "iou": 0.9006352087114338,
+        "pred_burnt_cells": 1987,
+        "true_burnt_cells": 2202,
+        "area_ratio": 0.90236148955495
+      },
+      "hybrid_metrics": {
+        "precision": 0.9975087194818136,
+        "recall": 0.9091734786557675,
+        "iou": 0.907113729043951,
+        "pred_burnt_cells": 2007,
+        "true_burnt_cells": 2202,
+        "area_ratio": 0.9114441416893733
+      },
+      "ignition_multiplier": 1.0173935863865358
+    },
+    {
+      "scenario": "Mediterranean_heavy_spotting",
+      "seed": 0,
+      "n_hours": 8,
+      "ignition_cells": [
+        [
+          35,
+          35
+        ]
+      ],
+      "ca_metrics": {
+        "precision": 1.0,
+        "recall": 0.8347578347578347,
+        "iou": 0.8347578347578347,
+        "pred_burnt_cells": 2051,
+        "true_burnt_cells": 2457,
+        "area_ratio": 0.8347578347578347
+      },
+      "hybrid_metrics": {
+        "precision": 1.0,
+        "recall": 0.8392348392348392,
+        "iou": 0.8392348392348392,
+        "pred_burnt_cells": 2062,
+        "true_burnt_cells": 2457,
+        "area_ratio": 0.8392348392348392
+      },
+      "ignition_multiplier": 1.02753680042583
+    },
+    {
+      "scenario": "Mediterranean_heavy_spotting",
+      "seed": 1,
+      "n_hours": 8,
+      "ignition_cells": [
+        [
+          35,
+          35
+        ]
+      ],
+      "ca_metrics": {
+        "precision": 0.9960822722820764,
+        "recall": 0.8342904019688269,
+        "iou": 0.8315617334423548,
+        "pred_burnt_cells": 2042,
+        "true_burnt_cells": 2438,
+        "area_ratio": 0.837571780147662
+      },
+      "hybrid_metrics": {
+        "precision": 0.9955925563173359,
+        "recall": 0.8338802296964725,
+        "iou": 0.8308132407029015,
+        "pred_burnt_cells": 2042,
+        "true_burnt_cells": 2438,
+        "area_ratio": 0.837571780147662
+      },
+      "ignition_multiplier": 1.0308000317079538
+    },
+    {
+      "scenario": "Mediterranean_heavy_spotting",
+      "seed": 2,
+      "n_hours": 8,
+      "ignition_cells": [
+        [
+          35,
+          35
+        ]
+      ],
+      "ca_metrics": {
+        "precision": 1.0,
+        "recall": 0.8163516844700082,
+        "iou": 0.8163516844700082,
+        "pred_burnt_cells": 1987,
+        "true_burnt_cells": 2434,
+        "area_ratio": 0.8163516844700082
+      },
+      "hybrid_metrics": {
+        "precision": 0.9995,
+        "recall": 0.8212818405916187,
+        "iou": 0.8209445585215606,
+        "pred_burnt_cells": 2000,
+        "true_burnt_cells": 2434,
+        "area_ratio": 0.8216926869350862
+      },
+      "ignition_multiplier": 1.0360252244581183
+    }
+  ],
+  "summary": {
+    "Mediterranean_light_spotting/ca": {
+      "iou_mean": 0.9636176219802502,
+      "iou_std": 0.0007781844017813247,
+      "area_ratio_mean": 0.968313484342874,
+      "recall_mean": 0.9659209708965402,
+      "precision_mean": 0.9975423833106508
+    },
+    "Mediterranean_light_spotting/hybrid": {
+      "iou_mean": 0.9650707004877811,
+      "iou_std": 0.0017948454395066663,
+      "area_ratio_mean": 0.9707169979292795,
+      "recall_mean": 0.9678412789125064,
+      "precision_mean": 0.9970488923051583
+    },
+    "Mediterranean_moderate_spotting/ca": {
+      "iou_mean": 0.9093148280900718,
+      "iou_std": 0.006707058983404479,
+      "area_ratio_mean": 0.9127868514552953,
+      "recall_mean": 0.9109730658613313,
+      "precision_mean": 0.9980320992753913
+    },
+    "Mediterranean_moderate_spotting/hybrid": {
+      "iou_mean": 0.9119384753499622,
+      "iou_std": 0.003711431341051012,
+      "area_ratio_mean": 0.9168563626728717,
+      "recall_mean": 0.9142862383676232,
+      "precision_mean": 0.997212625998178
+    },
+    "Mediterranean_heavy_spotting/ca": {
+      "iou_mean": 0.8275570842233994,
+      "iou_std": 0.008030130909255698,
+      "area_ratio_mean": 0.8295604331251684,
+      "recall_mean": 0.82846664039889,
+      "precision_mean": 0.9986940907606922
+    },
+    "Mediterranean_heavy_spotting/hybrid": {
+      "iou_mean": 0.8303308794864338,
+      "iou_std": 0.00747476182006256,
+      "area_ratio_mean": 0.8328331021058625,
+      "recall_mean": 0.8314656365076435,
+      "precision_mean": 0.998364185439112
+    }
+  }
+}

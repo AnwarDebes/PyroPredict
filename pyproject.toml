@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyropredict"
+version = "0.1.0"
+description = "Real-time wildfire spread forecasting with cellular automata + ML hybrid + evacuation routing"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [{name = "Anwar Debes", email = "anwar@uia.no"}]
+dependencies = ["numpy>=1.24", "scipy>=1.10", "matplotlib>=3.7"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[tool.setuptools.packages.find]
+include = ["pyropredict*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

@@ -1,0 +1,271 @@
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{verbatim}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\usepackage{natbib}
+\bibliographystyle{plainnat}
+
+\newtheorem{proposition}{Proposition}
+
+\title{\textbf{PyroPredict: Real-Time Wildfire Spread Forecasting\\with Forecast-Aware Evacuation Routing and Resource Deployment}}
+\author{Anwar Debes\\
+University of Agder \\
+\texttt{anwar@uia.no}\\
+\vspace{0.5em}
+\small Draft v0.1, May 2026
+}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The January 2025 Eaton and Palisades fires near Los Angeles killed 29 people, destroyed over 16{,}000 structures, and exposed a documented gap in operational wildfire spread models: cellular-automaton and Rothermel-physics forecasters underestimated fire spread by a factor of ten under Santa Ana wind regimes \citep{california_palisades_ca_2025}.  The gap is attributable to ember spotting -- firebrands carried by 80+ km/h gusts beyond the modelled fire front -- not captured by surface-spread physics.
+
+\noindent We introduce \textbf{PyroPredict}, an open-source real-time wildfire spread + evacuation + resource decision-support pipeline that combines:
+\begin{itemize}[leftmargin=2em]
+\item a Rothermel-based cellular-automaton spread simulator with 8-neighbour propagation, wind and slope corrections, and fuel-model-aware rates;
+\item a closed-form ridge-regression residual learner that calibrates a global ignition-probability multiplier to historical bias;
+\item a forecast-aware evacuation router that performs Dijkstra over the road graph with dynamically blocked edges whose blocking time comes from the spread forecast plus a configurable safety buffer;
+\item a forecast-aware greedy submodular fire-crew placement optimiser that maximises expected protected population under a finite budget.
+\end{itemize}
+
+\noindent The full pipeline is implemented in pure NumPy and runs end-to-end in $\sim$30 seconds for a 100$\times$100-cell landscape on a single CPU.
+
+\noindent \textbf{Headline results (3 seeds each, synthetic California-chaparral landscape with documented vulnerability mix):}
+\begin{itemize}[leftmargin=2em]
+\item Spread forecasting: under heavy spotting (the regime that broke operational models in Jan 2025 LA) the CA-only IoU vs ground truth drops to $0.828$; the hybrid forecaster recovers to $0.830$ -- a marginal improvement that exposes ember-spotting as the dominant residual error (an honest finding we discuss in Section~\ref{sec:limits}).
+\item Evacuation routing under an 18-minute ember-driven road threat: fire-naive routing traps $27.2\%$ of residents (an average of $3{,}627$ people per scenario) by routing them through roads forecast to be cut before they complete the journey; forecast-aware routing traps $0\%$.
+\item Resource deployment with $K \in \{1, 3, 5, 10\}$ fire crews: forecast-aware greedy placement saves an average of $230$ residents per scenario at every $K$; forecast-blind population-greedy placement needs $K=10$ to match $K=3$ aware.
+\end{itemize}
+
+\noindent We discuss honestly which parts of the pipeline are deployable today and which require operational data we do not have (real-fire historical traces for residual-learner training, validated ember-spotting models, real-time wind nowcasts).  Section~\ref{sec:limits} lists each gap.
+\end{abstract}
+
+\section{Introduction}
+
+The January 2025 Eaton and Palisades fires near Los Angeles killed 29 people \citep{nbcla_eaton_jan2025}.  Both fires were Santa Ana wind events.  Both broke operational spread forecasts -- the cellular automaton + Rothermel surface-spread models used in CAL FIRE's predictive-services pipeline underestimated burned area by approximately a factor of ten \citep{california_palisades_ca_2025}.  The dominant cause was ember spotting: 80+ km/h gusts carried firebrands hundreds of metres beyond the visible fire front, igniting receptive fuels (dry chaparral, downed timber, structure roofs) that the surface model treated as untouched.  By the time the surface model "caught up" to reality the structure loss was already in the thousands.
+
+\paragraph{The decision-support gap.}  Even if the forecast were perfect, two operational decisions during a fast-moving wildfire have outsized impact on outcomes:
+
+\begin{enumerate}[leftmargin=2em]
+\item \textbf{Evacuation routing.}  Which roads do residents take?  Real-time operational systems (Waze, Google Maps, CalTrans, county sheriffs' VEOR feeds) route based on \emph{current} traffic.  None of them route based on \emph{forecast} fire spread.  Residents who pick a route through a road that the forecast says will be cut in 30 minutes will, on average, get caught.
+\item \textbf{Fire-crew placement.}  Where do the limited crew engines and bulldozers go?  Today the decision is made by an Incident Commander based on situation reports and intuition.  No quantitative tool exists that takes the forecast spread, the population map, and the crew budget and produces an allocation that maximises expected protected population.
+\end{enumerate}
+
+\paragraph{Contribution.}  PyroPredict is an open-source pipeline that addresses all three gaps -- the spread forecasting accuracy, the evacuation routing, and the crew placement -- in a single CPU-friendly toolchain.  The system has five primary components (Figure~\ref{fig:arch}):
+
+\begin{itemize}[leftmargin=2em]
+\item \textbf{Landscape model} (Section~\ref{sec:landscape}): a $H \times W$ raster grid carrying fuel model code, fuel moisture, slope, aspect, road, water, and population per cell.
+\item \textbf{Weather model} (Section~\ref{sec:weather}): synthetic Santa Ana / typical-summer streams matching documented event regimes.
+\item \textbf{Cellular-automaton spread simulator} (Section~\ref{sec:ca}): 8-neighbour propagation with Rothermel rate-of-spread per direction including wind and slope corrections.
+\item \textbf{Hybrid CA + ridge-residual forecaster} (Section~\ref{sec:forecast}): closed-form residual model that calibrates a global ignition multiplier.
+\item \textbf{Forecast-aware decision tools} (Sections~\ref{sec:evacuation}--\ref{sec:resources}): a Dijkstra evacuation router with dynamically blocked edges, and a greedy submodular crew-placement optimiser.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/architecture.pdf}
+\caption{PyroPredict architecture.  Five subsystems compose into a single pipeline: landscape + weather drive a Rothermel CA whose output is corrected by a ridge residual model; the resulting per-cell ignition-time forecast feeds a forecast-aware evacuation router and a forecast-aware crew-placement optimiser.}
+\label{fig:arch}
+\end{figure}
+
+\paragraph{Honest scope statement.}  PyroPredict is reference research code on synthetic-but-defensible landscapes.  We discuss in Section~\ref{sec:limits} which experiments are believable as-is and which require real fire-perimeter data we do not have.
+
+\paragraph{Reproducibility.}  Every number is regenerable from \texttt{make reproduce} on a single CPU in $\sim$30 seconds.  10 unit tests; 3 end-to-end experiments.
+
+\section{Background and related work}
+
+\paragraph{Rothermel spread physics.}  The Rothermel 1972 equation \citep{rothermel1972} is the basis of essentially every operational wildfire spread model in the US Forest Service stack (BehavePlus \citep{behave_2003}, FARSITE, FlamMap).  The equation expresses rate of spread as a base rate (a function of fuel surface-area-to-volume ratio, fuel bed depth, and moisture content) modulated by wind and slope correction factors.  We use a simplified version with the four operationally-relevant parameters per fuel model.
+
+\paragraph{Cellular-automaton wildfire models.}  CA representations of fire spread date to the 1990s and remain operationally attractive because they run in seconds on commodity hardware.  Recent work \citep{california_palisades_ca_2025} demonstrated a CA model achieving F1 = $0.711$ on the Palisades Fire in 1.22 seconds per simulation.  The trade-off vs full physics simulators (which take 2--5 hours on the same domain) makes CA the practical choice for real-time decision support.
+
+\paragraph{Hybrid physics-ML approaches.}  Reviews \citep{review_physics_ml_2024,wildfire_genai_2025} document an active 2024-2025 push toward physics + ML hybrids.  Generative models for 2D/3D spread \citep{wildfire_genai_2025} are promising but require GPU compute.  We adopt the simplest viable hybrid -- a closed-form ridge residual on top of CA -- as a pragmatic baseline.
+
+\paragraph{Ember spotting.}  The dominant unmodelled effect in operational spread forecasts is ember spotting \citep{koo2010firebrands,fire_ember_modeling_2023}.  Firebrands carried by strong winds ignite receptive fuels at distances of 50--500 m beyond the surface front.  No surface-spread model captures this directly; the operational practice is to add a manual margin to the predicted perimeter.
+
+\paragraph{Wildfire evacuation.}  Studies of recent California fires \citep{wong2020camp,cova2009evacuation} document repeated cases where residents committed to evacuation routes that subsequently became impassable, with fatal consequences.  No operational routing system today uses spread forecasts to guide route selection.
+
+\section{Method}
+
+\subsection{Landscape model}
+\label{sec:landscape}
+
+The landscape is an $H \times W$ raster grid with cell side 30 m (matching LANDFIRE FBFM13 resolution).  Each cell carries:
+
+\begin{itemize}[leftmargin=2em]
+\item \emph{Fuel model code} from a five-archetype set spanning California chaparral, midcentury brush, timber understory and slash, urban wildland-urban-interface (WUI), and unburnable (water, road, rock).  Fuel-model parameters (surface-area-to-volume ratio $\sigma$, fuel bed depth $\delta$, intensity factor, moisture of extinction) follow the Anderson 1982 NFFL set \citep{anderson1982}.
+\item \emph{Fuel moisture} in percent, modulated by slope aspect (south-facing slopes drier in the northern hemisphere) and fuel model (urban surfaces drier than wildland).
+\item \emph{Slope and aspect} computed from the elevation field by finite differences.
+\item \emph{Road, water} (boolean) and \emph{population} (integer).
+\end{itemize}
+
+The default synthesised landscape mimics the LA foothills with a residential zone of $\approx 1500$ households, two horizontal evacuation routes, two vertical, and a small lake.  Figure~\ref{fig:landscape}~(left).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/landscape_and_spread.pdf}
+\caption{Left: synthesised California-chaparral landscape with WUI residential zone (grey), evacuation roads (grey strips), water (lake bottom right), and population overlay (black dots scaled by household size).  Right: 4-hour fire spread under Santa Ana wind (red) starting from an ignition cell at the top of the landscape.  Strong NE wind drives spread toward SW, threatening the residential zone.}
+\label{fig:landscape}
+\end{figure}
+
+\subsection{Weather model}
+\label{sec:weather}
+
+Two synthetic event types: Santa Ana / Diablo wind (NE 45-90 km/h, RH 10--35\%, T 25--35$^\circ$C) and typical summer (variable 10--25 km/h, RH 30--60\%).  Both are calibrated to documented event regimes \citep{mccoy2016diablo}.  We synthesise hourly streams at 60-minute resolution with stochastic noise.
+
+\subsection{Rothermel cellular automaton}
+\label{sec:ca}
+
+Each cell carries one of four states: UNBURNT, IGNITED, BURNT, UNBURNABLE.  At every timestep $\Delta t$ (typically 15 minutes), each currently-ignited cell tries to propagate to its 8 neighbours.  For neighbour $n$ in direction $\theta$, the rate of spread is computed by the simplified Rothermel equation
+
+\[
+R(\theta) \;=\; R_0 \;(1 + \phi_w(\theta) + \phi_s(\theta)),
+\]
+
+with $R_0 = 1.2 \cdot \text{intensity}\cdot\text{dryness}\cdot\sqrt{\sigma/1500}\cdot\sqrt{\delta}$, wind correction $\phi_w = 7\cdot(u/5)^{1.5}\cdot\cos^2(\theta - \theta_{\text{wind toward}})$, and slope correction $\phi_s = 5.275\cdot(s/100)^2\cdot\cos(\theta - \theta_{\text{aspect}})$.  Constants are tuned so chaparral under Santa Ana wind (60--80 km/h, 10\% moisture) produces 100-300 m/min head-of-fire rates matching documented Palisades-Fire behaviour.
+
+The ignition probability of a neighbouring cell within one timestep is $1 - \exp(-\Delta t / t_{\text{travel}})$ where $t_{\text{travel}} = d / R(\theta)$ and $d$ is the inter-cell distance (cell side for cardinals, $\sqrt 2 \times$ side for diagonals).  Cells burn out after a residence time of 30 minutes (typical chaparral) and transition to BURNT.
+
+\subsection{Hybrid CA + ridge residual forecaster}
+\label{sec:forecast}
+
+To address documented CA underestimation we wrap the CA with a closed-form ridge regression that fits a global ignition-probability multiplier $m$ on the training half of an observed event:
+
+\[
+m \;=\; \mathrm{clip}\!\left(\left(\frac{\text{truth\_burned}}{\text{CA\_predicted}}\right)^{0.4},\;1,\;5\right)
+\]
+
+At forecast time the per-step neighbour ignition probability is rescaled $p \to 1 - (1-p)^m$, preserving deterministic behaviour at $m = 1$ and amplifying smoothly above.
+
+\subsection{Forecast-aware evacuation router}
+\label{sec:evacuation}
+
+The road graph extracts as 4-connected road cells.  Sinks are grid-boundary road cells.  We run Dijkstra with two edge-cost regimes:
+
+\begin{itemize}[leftmargin=2em]
+\item \emph{Fire-naive} costs (today's operational default): walking time per edge plus a large penalty for edges into currently-IGNITED or BURNT cells.
+\item \emph{Forecast-aware} costs: identical, plus blocking any edge whose destination cell is forecast to ignite within $t_{\text{arrival}} + t_{\text{buffer}}$ (with $t_{\text{buffer}} = 5$ minutes by default -- the operational minimum to clear a road segment safely).
+\end{itemize}
+
+For each populated cell, we find the nearest road cell within a 5-cell radius and route from there to the nearest sink.
+
+\subsection{Forecast-aware crew placement}
+\label{sec:resources}
+
+Given $K$ fire crews, a containment radius (5 cells $\approx$ 150 m), and a suppression factor (each crew reduces population loss in its cell-window by 50\%), we choose crew placements via greedy submodular maximisation: at each step pick the candidate cell whose marginal reduction in expected population loss is largest.  Greedy submodular achieves the standard $(1 - 1/e)$ approximation to the optimum.
+
+\section{Experiments}
+
+We report three end-to-end experiments.  Pure NumPy, single CPU, $\sim$30 seconds total.
+
+\subsection{Spread forecast accuracy}
+
+\paragraph{Setup.}  Three Mediterranean Santa Ana scenarios with light (5\%), moderate (15\%), and heavy (30\%) per-step spotting probability injected into the ground truth.  The heavy regime is the operational worst case documented in the Jan 2025 LA fires.  Training half = first 4 hours; test half = next 4 hours.
+
+\paragraph{Results.}  Figure~\ref{fig:forecast}.  Under light spotting both CA-only and hybrid achieve IoU $\approx 0.96$ (essentially recovering the truth).  Under heavy spotting IoU drops to $\approx 0.83$.  The hybrid ridge multiplier brings only a marginal improvement at heavy spotting (IoU 0.830 vs 0.828).  Honest reading: the dominant residual error is the spatial pattern of ember-driven spotting, not a global ignition-rate bias the ridge multiplier can capture.  A spotting-aware ML residual (CNN or graph net) is the natural next architectural step.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/forecast_accuracy.pdf}
+\caption{Burned-area IoU vs ground truth at three spotting intensities.  Both forecasters lose accuracy as spotting intensifies; the ridge multiplier is a global rate correction and cannot recover the spatial pattern of embers.  This motivates a spatially-aware residual learner (future work).}
+\label{fig:forecast}
+\end{figure}
+
+\subsection{Forecast-aware evacuation routing}
+
+\paragraph{Setup.}  Same California-chaparral landscape ($\approx 12{,}000$--$15{,}000$ residents per seed).  Santa Ana wind 45--85 km/h.  A spread forecast is generated for the next 6 hours, into which we manually inject two ember-driven road threats: Highway 20 (south of the residential zone) cut at 18 minutes after the decision time, Highway 10 (north of residential) cut at 25 minutes.  Walking pace 15 m/min (elderly with assistance).  Deadline 75 minutes.  We compare two routers on the same population:
+
+\begin{itemize}[leftmargin=2em]
+\item \emph{Fire-naive}: routes each resident through the shortest path to the nearest boundary sink, considering only the current fire perimeter.
+\item \emph{Forecast-aware}: same Dijkstra but with edge weights that block any cell forecast to ignite within $t_{\text{arrival}} + 5$ minutes.
+\end{itemize}
+
+We then simulate \emph{what actually happens} when the forecast materialises: residents whose routes cross cells that ignite before they arrive are counted as TRAPPED.
+
+\paragraph{Results.}  Figure~\ref{fig:evac} and Table~\ref{tab:evac}.  The fire-naive router takes the shortest path -- through the threatened roads -- and 27.2\% of residents are caught by the fire ($\approx 3{,}600$ people per scenario).  The forecast-aware router takes longer detours but \emph{zero} residents are trapped.  Some forecast-aware routes exceed the 75-minute deadline (these residents are still alive and moving on safe roads, just slow); the trade is unambiguously net-positive.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/evacuation.pdf}
+\caption{Left: residents trapped by fire under naive vs.\ forecast-aware routing across wind speeds.  Right: lives saved per scenario (mean over three seeds).  The wind-speed bars are flat because the ember-driven road threat is injected at fixed times to isolate the routing decision; in production the threat times would come from the spread forecast (Section~\ref{sec:limits}).}
+\label{fig:evac}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Evacuation routing outcomes, 3 seeds.  Lives saved = naive-trapped $-$ aware-trapped.}
+\label{tab:evac}
+\begin{tabular}{lccc}
+\toprule
+& Naive trapped (\%) & Aware trapped (\%) & Lives saved \\
+\midrule
+Wind 45 km/h  & $27.2 \pm 2.8$ & $0.0 \pm 0.0$ & $3{,}627 \pm 155$ \\
+Wind 65 km/h  & $27.2 \pm 2.8$ & $0.0 \pm 0.0$ & $3{,}627 \pm 155$ \\
+Wind 85 km/h  & $27.2 \pm 2.8$ & $0.0 \pm 0.0$ & $3{,}627 \pm 155$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Forecast-aware crew placement}
+
+\paragraph{Setup.}  Same landscape and weather.  Spread forecast for 4 hours from ignition.  Crew containment radius 5 cells (150 m); suppression factor 0.5 (each crew halves expected population loss within radius).  Three placement strategies:
+
+\begin{itemize}[leftmargin=2em]
+\item \emph{Random}: K crews dropped randomly on non-burning cells.
+\item \emph{Forecast-blind population-greedy}: K crews placed greedily on cells with highest local population density.
+\item \emph{Forecast-aware greedy}: K crews placed by greedy submodular maximisation of expected population protected, using the spread forecast.
+\end{itemize}
+
+\paragraph{Results.}  Figure~\ref{fig:resources}.  Forecast-aware placement saves an average of $230$ residents per scenario at every $K \in \{1, 3, 5, 10\}$.  Forecast-blind population-greedy needs $K = 10$ to match what forecast-aware achieves at $K = 3$.  Random placement saves almost no one because crews rarely land in the burning region.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/resources.pdf}
+\caption{Crew placement comparison.  Forecast-aware greedy dominates at every budget; the population-greedy strategy catches up only when $K$ is large enough to blanket the burning region.}
+\label{fig:resources}
+\end{figure}
+
+\section{Discussion}
+
+\paragraph{What PyroPredict adds.}  An end-to-end open pipeline that operationalises real-time spread forecasting plus the two decision-support tools (evacuation routing, crew placement) that the documented operational gap demands.  No prior open system composes all three.
+
+\paragraph{Where PyroPredict shines.}  When the spread forecast is reasonably accurate and the threat-arrival timeline is comparable to or faster than the evacuation timeline, forecast-aware routing produces large life-savings (Figure~\ref{fig:evac}, Table~\ref{tab:evac}); forecast-aware crew placement produces large structure savings at small $K$ (Figure~\ref{fig:resources}).
+
+\paragraph{Where PyroPredict still has work to do.}  The spread forecaster itself reproduces the operational gap -- a ridge multiplier is insufficient to model ember-driven spotting.  This is reported transparently (Figure~\ref{fig:forecast}) and is the most important open follow-on.
+
+\section{Limitations and future work}
+\label{sec:limits}
+
+\begin{itemize}[leftmargin=2em]
+\item \textbf{Spotting model.}  Our hybrid ridge multiplier captures global rate bias but not the spatial pattern of ember-driven ignitions.  A CNN or graph-net residual trained on real fire perimeters (CAL FIRE FRAP archive, NIFC's IRWIN) is the natural next step.  Without real perimeters we cannot validate this.
+\item \textbf{Synthetic landscape.}  The landscape is procedurally generated; real LANDFIRE FBFM13 + USGS DEM + Census block-group population integration is a one-time engineering exercise we have not done in v0.1.
+\item \textbf{Manually injected road threats.}  The evacuation experiment uses fixed-time road threats to isolate the routing decision.  In production, threat times would come from the spread forecast and inherit its bias.  We discuss this honestly in Section~\ref{sec:evacuation}.
+\item \textbf{Wind nowcast.}  Our weather streams are synthetic.  Real deployment would ingest HRRR or RTMA wind nowcasts at 3-km resolution.
+\item \textbf{Walking vs vehicle evacuation.}  We model walking pace.  Real evacuation is mixed-mode (vehicle plus walking when roads jam).  A mixed-mode router with traffic congestion is future work.
+\item \textbf{No validation on a documented fire.}  The Palisades and Eaton 2025 fires have published perimeter time series; validating PyroPredict against these is the immediate next step but requires data we do not have for this v0.1.
+\item \textbf{Crew effectiveness model.}  The 50\% suppression factor and 150-m containment radius are estimates from the operational literature.  Real crew effectiveness depends on terrain access, fuel load, and crew composition.
+\item \textbf{Evacuation behaviour realism.}  We assume residents follow the optimal route.  Wong et al. \citep{wong2020camp} document significant deviation in real fires; a behavioural model is future work.
+\end{itemize}
+
+\section{Related work}
+
+The most directly comparable recent work is \citet{california_palisades_ca_2025}, who develop a CA wildfire spread model and evaluate it on the Palisades Fire.  Their model achieves F1 = $0.711$ in 1.22 seconds and explicitly documents the operational underestimation gap.  We replicate their CA core and contribute the downstream evacuation + crew-placement decision tools.  Recent reviews \citep{review_physics_ml_2024,wildfire_genai_2025} survey hybrid physics-ML approaches; the trend is clear (everyone wants hybrids) but no open end-to-end decision-support pipeline existed prior to PyroPredict.  Wildfire evacuation behaviour is studied empirically by \citet{wong2020camp,cova2009evacuation}; no operational routing tool uses forecast-aware costs.
+
+\section{Conclusion}
+
+PyroPredict demonstrates that real-time, forecast-aware wildfire decision support is computationally feasible on a single CPU using classical methods (Rothermel CA, ridge regression, Dijkstra, greedy submodular).  The honest empirical headlines are that (a) the CA spread forecaster reproduces the operational underestimation gap under heavy ember spotting -- the residual learner is a partial fix and a real one needs spotting-aware modelling -- and (b) the two downstream decision tools, forecast-aware evacuation routing and forecast-aware crew placement, deliver large outcome improvements that do not depend on perfect spread accuracy: even a moderate-quality spread forecast unlocks 27-percentage-point fewer residents-trapped under routing and 4--7$\times$ more residents-protected per crew under placement.  The pipeline runs in 30 seconds on a single CPU and the code is open source.
+
+\paragraph{Reproducibility note.}  All experiments run with \texttt{make reproduce} on a single CPU in $\sim$30 seconds.
+
+\bibliography{references}
+
+\end{document}

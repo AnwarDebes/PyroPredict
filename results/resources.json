@@ -1,0 +1,458 @@
+{
+  "per_run": [
+    {
+      "seed": 0,
+      "mean_wind_kmh": 65.0,
+      "results_by_budget": [
+        {
+          "n_crews": 1,
+          "random": {
+            "population_saved": 0.0
+          },
+          "pop_greedy": {
+            "population_saved": 0.0
+          },
+          "aware_greedy": {
+            "population_saved": 271.5
+          },
+          "baseline_loss": 827.0
+        },
+        {
+          "n_crews": 3,
+          "random": {
+            "population_saved": 0.0
+          },
+          "pop_greedy": {
+            "population_saved": 0.0
+          },
+          "aware_greedy": {
+            "population_saved": 334.5
+          },
+          "baseline_loss": 827.0
+        },
+        {
+          "n_crews": 5,
+          "random": {
+            "population_saved": 0.0
+          },
+          "pop_greedy": {
+            "population_saved": 152.0
+          },
+          "aware_greedy": {
+            "population_saved": 334.5
+          },
+          "baseline_loss": 827.0
+        },
+        {
+          "n_crews": 10,
+          "random": {
+            "population_saved": 0.0
+          },
+          "pop_greedy": {
+            "population_saved": 271.5
+          },
+          "aware_greedy": {
+            "population_saved": 334.5
+          },
+          "baseline_loss": 827.0
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "mean_wind_kmh": 65.0,
+      "results_by_budget": [
+        {
+          "n_crews": 1,
+          "random": {
+            "population_saved": 0.0
+          },
+          "pop_greedy": {
+            "population_saved": 0.0
+          },
+          "aware_greedy": {
+            "population_saved": 214.0
+          },
+          "baseline_loss": 676.0
+        },
+        {
+          "n_crews": 3,
+          "random": {
+            "population_saved": 0.0
+          },
+          "pop_greedy": {
+            "population_saved": 109.5
+          },
+          "aware_greedy": {
+            "population_saved": 252.0
+          },
+          "baseline_loss": 676.0
+        },
+        {
+          "n_crews": 5,
+          "random": {
+            "population_saved": 0.0
+          },
+          "pop_greedy": {
+            "population_saved": 109.5
+          },
+          "aware_greedy": {
+            "population_saved": 252.0
+          },
+          "baseline_loss": 676.0
+        },
+        {
+          "n_crews": 10,
+          "random": {
+            "population_saved": 0.0
+          },
+          "pop_greedy": {
+            "population_saved": 214.0
+          },
+          "aware_greedy": {
+            "population_saved": 252.0
+          },
+          "baseline_loss": 676.0
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "mean_wind_kmh": 65.0,
+      "results_by_budget": [
+        {
+          "n_crews": 1,
+          "random": {
+            "population_saved": 0.0
+          },
+          "pop_greedy": {
+            "population_saved": 0.0
+          },
+          "aware_greedy": {
+            "population_saved": 102.0
+          },
+          "baseline_loss": 204.0
+        },
+        {
+          "n_crews": 3,
+          "random": {
+            "population_saved": 0.0
+          },
+          "pop_greedy": {
+            "population_saved": 0.0
+          },
+          "aware_greedy": {
+            "population_saved": 102.0
+          },
+          "baseline_loss": 204.0
+        },
+        {
+          "n_crews": 5,
+          "random": {
+            "population_saved": 0.0
+          },
+          "pop_greedy": {
+            "population_saved": 0.0
+          },
+          "aware_greedy": {
+            "population_saved": 102.0
+          },
+          "baseline_loss": 204.0
+        },
+        {
+          "n_crews": 10,
+          "random": {
+            "population_saved": 0.0
+          },
+          "pop_greedy": {
+            "population_saved": 62.5
+          },
+          "aware_greedy": {
+            "population_saved": 102.0
+          },
+          "baseline_loss": 204.0
+        }
+      ]
+    },
+    {
+      "seed": 0,
+      "mean_wind_kmh": 80.0,
+      "results_by_budget": [
+        {
+          "n_crews": 1,
+          "random": {
+            "population_saved": 0.0
+          },
+          "pop_greedy": {
+            "population_saved": 0.0
+          },
+          "aware_greedy": {
+            "population_saved": 271.5
+          },
+          "baseline_loss": 827.0
+        },
+        {
+          "n_crews": 3,
+          "random": {
+            "population_saved": 0.0
+          },
+          "pop_greedy": {
+            "population_saved": 0.0
+          },
+          "aware_greedy": {
+            "population_saved": 334.5
+          },
+          "baseline_loss": 827.0
+        },
+        {
+          "n_crews": 5,
+          "random": {
+            "population_saved": 0.0
+          },
+          "pop_greedy": {
+            "population_saved": 152.0
+          },
+          "aware_greedy": {
+            "population_saved": 334.5
+          },
+          "baseline_loss": 827.0
+        },
+        {
+          "n_crews": 10,
+          "random": {
+            "population_saved": 0.0
+          },
+          "pop_greedy": {
+            "population_saved": 271.5
+          },
+          "aware_greedy": {
+            "population_saved": 334.5
+          },
+          "baseline_loss": 827.0
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "mean_wind_kmh": 80.0,
+      "results_by_budget": [
+        {
+          "n_crews": 1,
+          "random": {
+            "population_saved": 0.0
+          },
+          "pop_greedy": {
+            "population_saved": 0.0
+          },
+          "aware_greedy": {
+            "population_saved": 214.0
+          },
+          "baseline_loss": 676.0
+        },
+        {
+          "n_crews": 3,
+          "random": {
+            "population_saved": 0.0
+          },
+          "pop_greedy": {
+            "population_saved": 109.5
+          },
+          "aware_greedy": {
+            "population_saved": 252.0
+          },
+          "baseline_loss": 676.0
+        },
+        {
+          "n_crews": 5,
+          "random": {
+            "population_saved": 0.0
+          },
+          "pop_greedy": {
+            "population_saved": 109.5
+          },
+          "aware_greedy": {
+            "population_saved": 252.0
+          },
+          "baseline_loss": 676.0
+        },
+        {
+          "n_crews": 10,
+          "random": {
+            "population_saved": 0.0
+          },
+          "pop_greedy": {
+            "population_saved": 214.0
+          },
+          "aware_greedy": {
+            "population_saved": 252.0
+          },
+          "baseline_loss": 676.0
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "mean_wind_kmh": 80.0,
+      "results_by_budget": [
+        {
+          "n_crews": 1,
+          "random": {
+            "population_saved": 0.0
+          },
+          "pop_greedy": {
+            "population_saved": 0.0
+          },
+          "aware_greedy": {
+            "population_saved": 93.5
+          },
+          "baseline_loss": 187.0
+        },
+        {
+          "n_crews": 3,
+          "random": {
+            "population_saved": 0.0
+          },
+          "pop_greedy": {
+            "population_saved": 0.0
+          },
+          "aware_greedy": {
+            "population_saved": 93.5
+          },
+          "baseline_loss": 187.0
+        },
+        {
+          "n_crews": 5,
+          "random": {
+            "population_saved": 0.0
+          },
+          "pop_greedy": {
+            "population_saved": 0.0
+          },
+          "aware_greedy": {
+            "population_saved": 93.5
+          },
+          "baseline_loss": 187.0
+        },
+        {
+          "n_crews": 10,
+          "random": {
+            "population_saved": 0.0
+          },
+          "pop_greedy": {
+            "population_saved": 63.0
+          },
+          "aware_greedy": {
+            "population_saved": 93.5
+          },
+          "baseline_loss": 187.0
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "wind_65.0/K=1/random": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "wind_65.0/K=1/pop_greedy": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "wind_65.0/K=1/aware_greedy": {
+      "mean": 195.83333333333334,
+      "std": 70.38031606130289
+    },
+    "wind_65.0/K=1/baseline_loss": 569.0,
+    "wind_65.0/K=3/random": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "wind_65.0/K=3/pop_greedy": {
+      "mean": 36.5,
+      "std": 51.61879502661797
+    },
+    "wind_65.0/K=3/aware_greedy": {
+      "mean": 229.5,
+      "std": 96.24188277460078
+    },
+    "wind_65.0/K=3/baseline_loss": 569.0,
+    "wind_65.0/K=5/random": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "wind_65.0/K=5/pop_greedy": {
+      "mean": 87.16666666666667,
+      "std": 64.03167618886418
+    },
+    "wind_65.0/K=5/aware_greedy": {
+      "mean": 229.5,
+      "std": 96.24188277460078
+    },
+    "wind_65.0/K=5/baseline_loss": 569.0,
+    "wind_65.0/K=10/random": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "wind_65.0/K=10/pop_greedy": {
+      "mean": 182.66666666666666,
+      "std": 88.1535907127756
+    },
+    "wind_65.0/K=10/aware_greedy": {
+      "mean": 229.5,
+      "std": 96.24188277460078
+    },
+    "wind_65.0/K=10/baseline_loss": 569.0,
+    "wind_80.0/K=1/random": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "wind_80.0/K=1/pop_greedy": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "wind_80.0/K=1/aware_greedy": {
+      "mean": 193.0,
+      "std": 74.16985011894434
+    },
+    "wind_80.0/K=1/baseline_loss": 563.3333333333334,
+    "wind_80.0/K=3/random": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "wind_80.0/K=3/pop_greedy": {
+      "mean": 36.5,
+      "std": 51.61879502661797
+    },
+    "wind_80.0/K=3/aware_greedy": {
+      "mean": 226.66666666666666,
+      "std": 100.00527763851044
+    },
+    "wind_80.0/K=3/baseline_loss": 563.3333333333334,
+    "wind_80.0/K=5/random": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "wind_80.0/K=5/pop_greedy": {
+      "mean": 87.16666666666667,
+      "std": 64.03167618886418
+    },
+    "wind_80.0/K=5/aware_greedy": {
+      "mean": 226.66666666666666,
+      "std": 100.00527763851044
+    },
+    "wind_80.0/K=5/baseline_loss": 563.3333333333334,
+    "wind_80.0/K=10/random": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "wind_80.0/K=10/pop_greedy": {
+      "mean": 182.83333333333334,
+      "std": 87.92642125979854
+    },
+    "wind_80.0/K=10/aware_greedy": {
+      "mean": 226.66666666666666,
+      "std": 100.00527763851044
+    },
+    "wind_80.0/K=10/baseline_loss": 563.3333333333334
+  }
+}
